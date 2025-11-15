@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Neurodivernet: Plataforma de Apoyo a la Neurodiversidad</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/lucide-static@latest/dist/lucide.js"></script>
+    
+    <style>
+        /* Aplicar la fuente Inter como fuente principal */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo para la pestaña activa */
+        .tab-button.active {
+            background-color: #2563EB; /* bg-blue-600 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        /* Estilo para la pestaña inactiva */
+        .tab-button {
+            background-color: #E5E7EB; /* bg-gray-200 */
+            color: #374151; /* text-gray-700 */
+            transition: background-color 0.3s ease;
+        }
+        .tab-button:hover {
+            background-color: #D1D5DB; /* bg-gray-300 */
+        }
+        /* Ocultar contenido de pestañas por defecto */
+        .tab-content {
+            display: none;
+        }
+        /* Estilos para tarjetas (para cursos, testimonios, etc.) */
+        .card {
+            background-color: #f9fafb; /* bg-gray-50 */
+            border: 1px solid #e5e7eb; /* border-gray-200 */
+            border-radius: 0.75rem; /* rounded-xl */
+            padding: 1.5rem; /* p-6 */
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Estilo para placeholder de video */
+        .video-placeholder {
+            background-color: #374151; /* bg-gray-700 */
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem; /* rounded-lg */
+            height: 150px;
+            font-size: 0.875rem; /* text-sm */
+        }
+
+        /* --- Estilos Diagrama de Bloques --- */
+        .diagram-block-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .diagram-block {
+            background-color: #f3f4f6; /* bg-gray-100 */
+            border: 2px solid #d1d5db; /* border-gray-300 */
+            border-radius: 0.75rem; /* rounded-xl */
+            padding: 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .diagram-block i {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 0.75rem;
+        }
+        .diagram-block h4 {
+            font-size: 1.125rem; /* text-lg */
+            font-weight: 600; /* font-semibold */
+            margin-bottom: 0.25rem;
+        }
+        .diagram-block-inatento { border-color: #a78bfa; /* border-violet-400 */ color: #5b21b6; /* text-violet-800 */ }
+        .diagram-block-hiperactivo { border-color: #f472b6; /* border-pink-400 */ color: #be185d; /* text-pink-700 */ }
+        .diagram-block-combinado { border-color: #60a5fa; /* border-blue-400 */ color: #1d4ed8; /* text-blue-700 */ }
+
+        @media (max-width: 768px) {
+            .diagram-block-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* --- Estilos Termómetro Emocional --- */
+        .thermometer {
+            width: 100%; /* Ocupa todo el ancho */
+            height: 100px; /* Altura fija */
+            background-color: #e5e7eb; /* bg-gray-200 */
+            border-radius: 50px; /* Bordes redondeados */
+            border: 5px solid #4b5563; /* border-gray-600 */
+            margin: 2rem auto;
+            display: flex;
+            flex-direction: row; /* Horizontal */
+            overflow: hidden;
+            position: relative;
+        }
+        .thermometer-level {
+            display: flex;
+            flex-direction: column; /* Icono arriba, texto abajo */
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            padding: 0.5rem;
+            transition: all 0.3s ease;
+            border-right: 2px solid rgba(255,255,255,0.3); /* Separador */
+        }
+        .thermometer-level:last-child {
+            border-right: none; /* Sin borde en el último */
+        }
+        .thermometer-level i {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 0.25rem;
+        }
+        
+        /* --- Estilos Rueda de Opciones --- */
+        .option-wheel {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            max-width: 100%; /* Ocupa todo el ancho */
+            margin: 1rem auto;
+        }
+        @media (min-width: 640px) {
+            .option-wheel {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        .option-button {
+            background-color: #f9fafb; /* bg-gray-50 */
+            border: 2px solid #d1d5db; /* border-gray-300 */
+            border-radius: 0.75rem; /* rounded-xl */
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 600;
+            color: #1f2937; /* text-gray-800 */
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .option-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.08);
+            border-color: #2563EB; /* border-blue-600 */
+            color: #1d4ed8; /* text-blue-700 */
+        }
+        .option-button i {
+            width: 36px;
+            height: 36px;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* --- Estilos Glosario --- */
+        .glossary-term {
+            border-left: 4px solid #2563EB; /* border-blue-600 */
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .glossary-term dt {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600; /* font-semibold */
+            color: #1e3a8a; /* text-blue-900 */
+        }
+        .glossary-term dd {
+            margin-top: 0.25rem;
+            color: #374151; /* text-gray-700 */
+            line-height: 1.6;
+        }
+
+        /* --- (NUEVO) Estilos Estrategias (Antes/Después) --- */
+        .strategy-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem; /* Espacio entre temas (Comunicación, Tareas, etc) */
+        }
+        .strategy-pair {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        @media (min-width: 640px) {
+            .strategy-pair {
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+            }
+        }
+        .strategy-card-before, .strategy-card-after {
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border-width: 2px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .strategy-card-before {
+            background-color: #FEF2F2; /* bg-red-50 */
+            border-color: #FCA5A5; /* border-red-300 */
+        }
+        .strategy-card-before h4 {
+            color: #B91C1C; /* text-red-700 */
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+         .strategy-card-before h4 i {
+            margin-right: 0.5rem;
+            width: 20px;
+            height: 20px;
+         }
+        .strategy-card-after {
+            background-color: #F0FDF4; /* bg-green-50 */
+            border-color: #86EFAC; /* border-green-300 */
+        }
+        .strategy-card-after h4 {
+            color: #15803D; /* text-green-700 */
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+        .strategy-card-after h4 i {
+            margin-right: 0.5rem;
+            width: 20px;
+            height: 20px;
+         }
+         .strategy-example {
+            font-style: italic;
+            color: #4b5563; /* text-gray-600 */
+            border-left: 3px solid #d1d5db; /* border-gray-300 */
+            padding-left: 0.75rem;
+            margin-top: 0.5rem;
+         }
+         .strategy-card-before .strategy-example { border-color: #F87171; /* border-red-400 */ }
+         .strategy-card-after .strategy-example { border-color: #4ADE80; /* border-green-400 */ }
+
+
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <div class="container mx-auto max-w-5xl p-4 sm:p-6 md:p-8">
+        
+        <!-- Encabezado -->
+        <header class="bg-white shadow-lg rounded-2xl p-6 mb-6 text-center">
+            <h1 class="text-4xl font-bold text-blue-800">Neurodivernet</h1>
+            <p class="text-xl text-gray-600 mt-2">Plataforma de Apoyo a la Neurodiversidad para Docentes</p>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="bg-white shadow-lg rounded-2xl overflow-hidden">
+            
+            <!-- Navegación de Pestañas -->
+            <nav class="flex flex-wrap justify-center border-b border-gray-200 p-4 bg-gray-50" role="tablist">
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base active" 
+                    onclick="showTab('inicio')" 
+                    role="tab" 
+                    aria-controls="content-inicio" 
+                    aria-selected="true">
+                    Inicio
+                </button>
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base" 
+                    onclick="showTab('neuro101')" 
+                    role="tab" 
+                    aria-controls="content-neuro101" 
+                    aria-selected="false">
+                    Neurodiversidad 101
+                </button>
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base" 
+                    onclick="showTab('estrategias')" 
+                    role="tab" 
+                    aria-controls="content-estrategias" 
+                    aria-selected="false">
+                    Estrategias Inclusivas
+                </button>
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base" 
+                    onclick="showTab('crisis')" 
+                    role="tab" 
+                    aria-controls="content-crisis" 
+                    aria-selected="false">
+                    Manejo de Crisis
+                </button>
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base" 
+                    onclick="showTab('cursos')" 
+                    role="tab" 
+                    aria-controls="content-cursos" 
+                    aria-selected="false">
+                    Cursos y Talleres
+                </button>
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base" 
+                    onclick="showTab('herramientas')" 
+                    role="tab" 
+                    aria-controls="content-herramientas" 
+                    aria-selected="false">
+                    Herramientas Visuales
+                </button>
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base" 
+                    onclick="showTab('recursos')" 
+                    role="tab" 
+                    aria-controls="content-recursos" 
+                    aria-selected="false">
+                    Recursos
+                </button>
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base" 
+                    onclick="showTab('autoevaluacion')" 
+                    role="tab" 
+                    aria-controls="content-autoevaluacion" 
+                    aria-selected="false">
+                    Autoevaluación
+                </button>
+                <button 
+                    class="tab-button font-semibold py-3 px-5 rounded-xl m-1 text-sm sm:text-base" 
+                    onclick="showTab('glosario')" 
+                    role="tab" 
+                    aria-controls="content-glosario" 
+                    aria-selected="false">
+                    Glosario
+                </button>
+            </nav>
+
+            <!-- Contenedor de Contenido de Pestañas -->
+            <div class="p-6 md:p-8">
+
+                <!-- Pestaña: Inicio -->
+                <div id="content-inicio" class="tab-content" role="tabpanel" style="display: block;">
+                    <h2 class="text-3xl font-bold text-blue-700 mb-4">Construyendo Aulas Inclusivas</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6 text-lg">
+                        "La neurodiversidad es la idea de que las diferencias neurológicas son el resultado de una variación natural y normal del genoma humano." - Nick Walker
+                    </p>
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Esta plataforma es una herramienta para empoderarte con el conocimiento y las estrategias prácticas para apoyar a todos tus estudiantes, reconociendo y valorando sus perfiles únicos de aprendizaje.
+                    </p>
+                    
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">Acceso Rápido</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button onclick="showTab('crisis')" class="card text-center text-red-700 hover:border-red-300">
+                            <i data-lucide="alert-triangle" class="w-10 h-10 mx-auto mb-2"></i>
+                            <span class="font-semibold">Manejo de Crisis</span>
+                        </button>
+                        <button onclick="showTab('herramientas')" class="card text-center text-yellow-700 hover:border-yellow-300">
+                            <i data-lucide="thermometer" class="w-10 h-10 mx-auto mb-2"></i>
+                            <span class="font-semibold">Herramientas</span>
+                        </button>
+                        <button onclick="showTab('recursos')" class="card text-center text-blue-700 hover:border-blue-300">
+                            <i data-lucide="download" class="w-10 h-10 mx-auto mb-2"></i>
+                            <span class="font-semibold">Recursos</span>
+                        </button>
+                        <button onclick="showTab('cursos')" class="card text-center text-purple-700 hover:border-purple-300">
+                            <i data-lucide="graduation-cap" class="w-10 h-10 mx-auto mb-2"></i>
+                            <span class="font-semibold">Cursos</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pestaña: Neurodiversidad 101 -->
+                <div id="content-neuro101" class="tab-content" role="tabpanel">
+                    <h2 class="text-3xl font-bold text-blue-700 mb-4">Módulo: Neurodiversidad 101</h2>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Conceptos Clave</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        La neurodiversidad no es un enfoque basado en el déficit ("trastorno"), sino en la diversidad. Reconoce que cerebros como el autista, el TDAH, o el disléxico, son simplemente variaciones naturales del cerebro humano.
+                    </p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Mitos y Realidades</h3>
+                    <ul class="list-disc list-inside space-y-3 text-gray-700 mb-8">
+                        <li>
+                            <strong class="text-red-600">Mito:</strong> "Todos los estudiantes autistas son genios en matemáticas."<br>
+                            <strong class="text-green-600">Realidad:</strong> El autismo es un espectro con una amplia variedad de habilidades e intereses. La afinidad por un tema específico (interés especial) varía de persona a persona.
+                        </li>
+                        <li>
+                            <strong class="text-red-600">Mito:</strong> "El TDAH es solo falta de disciplina."<br>
+                            <strong class="text-green-600">Realidad:</strong> El TDAH es una condición neurobiológica que afecta las funciones ejecutivas, como la regulación de la atención, el control de impulsos y la organización.
+                        </li>
+                    </ul>
+
+                    <!-- Tema Destacado: Alexitimia -->
+                    <div class="bg-gray-50 p-6 rounded-2xl">
+                        <h2 class="text-2xl font-bold text-yellow-700 mb-4">Tema Destacado: Abordando la Alexitimia</h2>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            La alexitimia es la dificultad para identificar, diferenciar y expresar las propias emociones. El estudiante puede sentirse mal (ansioso, triste, frustrado) pero no saber qué es ni por qué.
+                        </p>
+                        
+                        <h3 class="text-xl font-semibold text-gray-800 mb-3">¿Cómo se manifiesta?</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700 mb-6">
+                            <li>El estudiante describe sensaciones físicas en lugar de emociones ("Me duele el estómago" en lugar de "Estoy nervioso").</li>
+                            <li>Explosiones emocionales "de la nada" (la emoción se acumuló sin ser identificada hasta que fue demasiado).</li>
+                            <li>Dificultad para entender las emociones o intenciones de los demás.</li>
+                        </ul>
+
+                        <div class="bg-yellow-50 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-lg">
+                            <h3 class="font-bold">Estrategias de Apoyo</h3>
+                            <ul class="list-disc list-inside mt-2 space-y-2">
+                                <li><strong>Usa apoyos visuales:</strong> Un "termómetro emocional" (del 1 al 5) o una tabla de emociones con caras y nombres.</li>
+                                <li><strong>Conecta sensación con emoción:</strong> "Tu cara está caliente y tus puños apretados. A veces eso significa 'enojo'. ¿Es posible?"</li>
+                                <li><strong>Modela tu propio lenguaje emocional:</strong> "Hoy me siento un poco frustrado porque la impresora no funciona."</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pestaña: Estrategias Inclusivas (MODIFICADA) -->
+                <div id="content-estrategias" class="tab-content" role="tabpanel">
+                    <h2 class="text-3xl font-bold text-green-700 mb-4">Módulo: Estrategias Inclusivas</h2>
+                    <p class="text-gray-700 leading-relaxed mb-8">Compara prácticas comunes con estrategias inclusivas. El formato "Antes" representa un enfoque que puede generar barreras, mientras que el "Después" muestra una alternativa más accesible (DUA).</p>
+
+                    <div class="strategy-container">
+                        
+                        <!-- TEMA 1: Comunicación y Claridad -->
+                        <div>
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4">1. Comunicación y Claridad</h3>
+                            <div class="strategy-pair">
+                                <!-- Antes -->
+                                <div class="strategy-card-before">
+                                    <h4><i data-lucide="x-circle"></i>Antes (Enfoque Ambiguo)</h4>
+                                    <p class="text-gray-700">Usar lenguaje figurado, sarcasmo o instrucciones vagas.</p>
+                                    <p class="strategy-example">"¡Apúrate, vamos a salir!"</p>
+                                    <p class="strategy-example">"Veo que estás 'súper' concentrado..."</p>
+                                </div>
+                                <!-- Después -->
+                                <div class="strategy-card-after">
+                                    <h4><i data-lucide="check-circle"></i>Después (Enfoque Claro y Literal)</h4>
+                                    <p class="text-gray-700">Usar lenguaje literal y dar pasos concretos con tiempo.</p>
+                                    <p class="strategy-example">"En 3 minutos haremos la fila. Guarda tu cuaderno."</p>
+                                    <p class="strategy-example">"Veo que te estás distrayendo. ¿Necesitas un descanso de 2 minutos?"</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TEMA 2: Flexibilidad en Tareas y Evaluación -->
+                        <div>
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4 mt-6">2. Flexibilidad en Tareas y Evaluación</h3>
+                            <div class="strategy-pair">
+                                <!-- Antes -->
+                                <div class="strategy-card-before">
+                                    <h4><i data-lucide="x-circle"></i>Antes (Enfoque Rígido)</h4>
+                                    <p class="text-gray-700">Una sola forma de demostrar el aprendizaje (ej. un ensayo escrito).</p>
+                                    <p class="strategy-example">"El examen final es un ensayo de 5 páginas para el viernes."</p>
+                                </div>
+                                <!-- Después -->
+                                <div class="strategy-card-after">
+                                    <h4><i data-lucide="check-circle"></i>Después (Enfoque Flexible - DUA)</h4>
+                                    <p class="text-gray-700">Múltiples formas de demostrar el aprendizaje.</p>
+                                    <p class="strategy-example">"Para el proyecto final, pueden elegir: 1) Un ensayo, 2) Grabar un podcast, 3) Crear una presentación."</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- TEMA 3: Entorno Sensorial -->
+                        <div>
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4 mt-6">3. Entorno Sensorial</h3>
+                            <div class="strategy-pair">
+                                <!-- Antes -->
+                                <div class="strategy-card-before">
+                                    <h4><i data-lucide="x-circle"></i>Antes (Entorno Sobrecargado)</h4>
+                                    <p class="text-gray-700">Un solo tipo de asiento, luces fluorescentes brillantes, se espera silencio y quietud total.</p>
+                                    <p class="strategy-example">"¡Deja de moverte en la silla!"</p>
+                                </div>
+                                <!-- Después -->
+                                <div class="strategy-card-after">
+                                    <h4><i data-lucide="check-circle"></i>Después (Entorno Regulado)</h4>
+                                    <p class="text-gray-700">Se ofrecen opciones para la autorregulación sensorial.</p>
+                                    <p class="strategy-example">"Puedes usar un cojín o una banda elástica en tu silla si te ayuda a concentrarte."</p>
+                                    <p class="strategy-example">"Si el ruido te molesta, puedes usar tus auriculares."</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Pestaña: Manejo de Crisis -->
+                <div id="content-crisis" class="tab-content" role="tabpanel">
+                    
+                    <h2 class="text-3xl font-bold text-red-700 mb-4">Módulo: Manejo de Crisis Emocionales</h2>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        La desregulación es una respuesta intensa a un agobio sensorial o emocional. No es un "berrinche" ni un acto de manipulación. Es una señal de que el sistema nervioso del estudiante está sobrecargado.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Qué HACER -->
+                        <div class="bg-green-50 border border-green-200 p-4 rounded-lg">
+                            <h3 class="text-xl font-semibold text-green-800 mb-3">Qué HACER (Durante la crisis)</h3>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>Mantén la calma:</strong> Respira. Tu calma es co-reguladora.</li>
+                                <li><strong>Asegura el entorno:</strong> Retira objetos peligrosos o aleja a otros estudiantes si es necesario.</li>
+                                <li><strong>Reduce estímulos:</strong> Baja la voz, apaga luces fluorescentes, reduce el ruido.</li>
+                                <li><strong>Da espacio:</strong> No invadas su espacio personal a menos que sea por seguridad.</li>
+                                <li><strong>Valida:</strong> "Veo que esto es muy difícil. Estoy aquí contigo."</li>
+                                <li><strong>Usa lenguaje mínimo:</strong> Frases cortas y concretas. "Estás a salvo." "Respira."</li>
+                            </ul>
+                        </div>
+
+                        <!-- Qué EVITAR -->
+                        <div class="bg-red-50 border border-red-200 p-4 rounded-lg">
+                            <h3 class="text-xl font-semibold text-red-800 mb-3">Qué EVITAR</h3>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>No gritar ni amenazar:</strong> Esto solo aumentará la sobrecarga.</li>
+                                <li><strong>No intentar razonar:</strong> Durante la crisis, el cerebro racional está "desconectado".</li>
+                                <li><strong>No hacer preguntas complejas:</strong> "¿Por qué hiciste eso?" es abrumador.</li>
+                                <li><strong>No castigar:</strong> La desregulación no es una conducta elegida, es una reacción.</li>
+                                <li><strong>No inmovilizar:</strong> Evita la contención física a menos que haya un peligro inminente y grave.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 bg-gray-50 p-4 rounded-lg">
+                        <h3 class="text-lg font-semibold text-gray-800">Después de la crisis</h3>
+                        <p class="text-gray-700 mt-2">
+                            Cuando el estudiante esté calmado, ofrece confort (agua, una manta). No hables de la crisis inmediatamente. Más tarde, en un momento de calma, pueden hablar sobre qué lo disparó (usando dibujos o escribiendo) y crear un plan para la próxima vez.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Pestaña: Cursos y Talleres -->
+                <div id="content-cursos" class="tab-content" role="tabpanel">
+                    <!-- Vista de Lista de Cursos (Default) -->
+                    <div id="course-list-view">
+                        <h2 class="text-3xl font-bold text-purple-700 mb-4">Cursos y Talleres</h2>
+                        <p class="text-gray-700 leading-relaxed mb-6">Cápsulas de aprendizaje breves con ejemplos prácticos y aplicados.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            
+                            <!-- Curso 1 Card -->
+                            <div class="card">
+                                <div class="video-placeholder mb-4 flex-col bg-purple-100 text-purple-700">
+                                    <i data-lucide="brain" class="w-12 h-12"></i>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">Curso 1: TDAH en el Aula</h3>
+                                <p class="text-gray-600 text-sm">Estrategias de función ejecutiva y manejo del tiempo.</p>
+                                <button onclick="showCourse('curso1')" class="mt-4 w-full bg-purple-600 text-white py-2 rounded-lg font-semibold hover:bg-purple-700 transition-colors">Comenzar Curso</button>
+                            </div>
+                            
+                            <!-- Curso 2 Card -->
+                            <div class="card">
+                                <div class="video-placeholder mb-4 flex-col bg-blue-100 text-blue-700">
+                                    <i data-lucide="message-square" class="w-12 h-12"></i>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">Curso 2: Comunicación Aumentativa</h3>
+                                <p class="text-gray-600 text-sm">Introducción a pictogramas y apoyos verbales.</p>
+                                <button onclick="showCourse('curso2')" class="mt-4 w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">Comenzar Curso</button>
+                            </div>
+
+                            <!-- Curso 3 Card -->
+                            <div class="card">
+                                <div class="video-placeholder mb-4 flex-col bg-green-100 text-green-700">
+                                    <i data-lucide="layout-grid" class="w-12 h-12"></i>
+                                </div>
+                                <h3 class="text-xl font-semibold text-gray-800 mb-2">Curso 3: Diseño Universal (DUA)</h3>
+                                <p class="text-gray-600 text-sm">Aplicando los principios del DUA en tu planificación.</p>
+                                <button onclick="showCourse('curso3')" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">Comenzar Curso</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vista de Contenido: Curso 1 (TDAH) -->
+                    <div id="curso1-view" class="hidden space-y-6">
+                        <button onclick="showCourseList()" class="flex items-center text-blue-600 font-semibold hover:underline">
+                            <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+                            Volver a Cursos
+                        </button>
+                        <h2 class="text-3xl font-bold text-purple-700 mb-4">Curso 1: TDAH en el Aula</h2>
+                        
+                        <!-- Módulo 1 -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-3">Módulo 1: ¿Qué es el TDAH?</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">
+                                El Trastorno por Déficit de Atención e Hiperactividad (TDAH) es una condición neurobiológica que afecta las <strong>funciones ejecutivas</strong> del cerebro. Esto impacta la capacidad de una persona para regular la atención, el control de impulsos y la actividad motora. No es una elección ni falta de voluntad.
+                            </p>
+                            <p class="text-gray-700 leading-relaxed mb-4">Existen tres presentaciones principales:</p>
+                            
+                            <!-- Tabla Tipos TDAH -->
+                            <div class="overflow-x-auto rounded-lg border border-gray-200 mb-4">
+                                <table class="min-w-full divide-y-2 divide-gray-200 bg-white text-sm">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">Presentación</th>
+                                            <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">Características Principales</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200">
+                                        <tr>
+                                            <td class="whitespace-nowrap px-4 py-2 font-medium text-gray-900">Inatento</td>
+                                            <td class="whitespace-nowrap px-4 py-2 text-gray-700">Dificultad para mantener la atención, organización; se distrae fácilmente, parece "estar en las nubes".</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="whitespace-nowrap px-4 py-2 font-medium text-gray-900">Hiperactivo/Impulsivo</td>
+                                            <td class="whitespace-nowrap px-4 py-2 text-gray-700">Inquietud motora, habla excesiva, dificultad para esperar su turno, interrumpe.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="whitespace-nowrap px-4 py-2 font-medium text-gray-900">Combinado</td>
+                                            <td class="whitespace-nowrap px-4 py-2 text-gray-700">Presenta una mezcla de síntomas de inatención e hiperactividad/impulsividad.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Diagrama de Bloques -->
+                            <h4 class="text-xl font-semibold text-gray-700 mb-4 text-center">Diagrama de Presentaciones</h4>
+                            <div class="diagram-block-container">
+                                <div class="diagram-block diagram-block-inatento">
+                                    <i data-lucide="cloud-fog"></i>
+                                    <h4>Inatento</h4>
+                                    <p class="text-sm">Dificultad para enfocarse, organizar, seguir instrucciones.</p>
+                                </div>
+                                <div class="diagram-block diagram-block-hiperactivo">
+                                    <i data-lucide="zap"></i>
+                                    <h4>Hiperactivo / Impulsivo</h4>
+                                    <p class="text-sm">Inquietud constante, impulsividad, dificultad para esperar.</p>
+                                </div>
+                                <div class="diagram-block diagram-block-combinado">
+                                    <div class="flex space-x-2">
+                                        <i data-lucide="cloud-fog"></i>
+                                        <i data-lucide="plus" class="!w-6 !h-6"></i>
+                                        <i data-lucide="zap"></i>
+                                    </div>
+                                    <h4>Combinado</h4>
+                                    <p class="text-sm">Mezcla de síntomas de Inatención e Hiperactividad.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Módulo 2 -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-3">Módulo 2: Estrategias Clave de Función Ejecutiva</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">
+                                Las funciones ejecutivas son el "centro de control" del cerebro. El TDAH afecta este centro.
+                            </p>
+                            <!-- Tabla Desafío vs Estrategia -->
+                            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                                <table class="min-w-full divide-y-2 divide-gray-200 bg-white text-sm">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">Desafío Común</th>
+                                            <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">Estrategia de Apoyo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200">
+                                        <tr>
+                                            <td class="px-4 py-2 font-medium text-gray-900">Dificultad para iniciar tareas (Procrastinación)</td>
+                                            <td class="px-4 py-2 text-gray-700"><strong>Fragmentación:</strong> Dividir la tarea en pasos muy pequeños y concretos. "Paso 1: Escribir tu nombre".</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-2 font-medium text-gray-900">Olvidar instrucciones</td>
+                                            <td class="px-4 py-2 text-gray-700"><strong>Instrucciones Claras:</strong> Darlas de una en una, verbalmente Y por escrito (pizarra, post-it).</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-2 font-medium text-gray-900">Fatiga mental rápida</td>
+                                            <td class="px-4 py-2 text-gray-700"><strong>Descansos Cerebrales:</strong> Permitir descansos cortos y cronometrados (ej. 2 min de movimiento) cada 15-20 min.</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-2 font-medium text-gray-900">Manejo del tiempo</td>
+                                            <td class="px-4 py-2 text-gray-700"><strong>Apoyos Visuales:</strong> Usar temporizadores visibles (como Time-Timer) o alarmas.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Módulo 3 -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-3">Módulo 3: Entorno y Comportamiento</h3>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>Ubicación Estratégica:</strong> Sentar al estudiante cerca del docente, lejos de ventanas o puertas (altas distracciones).</li>
+                                <li><strong>Permitir Movimiento:</strong> Usar "fidgets" (objetos antiestrés), bandas elásticas en las sillas o cojines de equilibrio. El movimiento ayuda a enfocar.</li>
+                                <li><strong>Refuerzo Positivo Inmediato:</strong> Reconocer el esfuerzo y el buen comportamiento en el momento, no al final del día. "¡Buen trabajo comenzando tu tarea rápido!"</li>
+                            </ul>
+                        </div>
+
+                        <!-- Prueba Curso 1 -->
+                        <div class="card border-l-4 border-purple-500">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Prueba de Aprendizaje: TDAH</h3>
+                            <p class="text-gray-600 mb-6">Preguntas ordenadas de más difícil (situacional) a más fácil (definición).</p>
+                            <div class="space-y-6">
+                                
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">1. Un estudiante no comienza la tarea de matemáticas. En lugar de eso, mira por la ventana. ¿Cuál es la estrategia MÁS efectiva basada en la función ejecutiva?</legend>
+                                    <div><input type="radio" id="c1q1a" name="c1q1" value="a"><label for="c1q1a" class="ml-2 text-gray-700"> Repetirle que se ponga a trabajar, pero más fuerte.</label></div>
+                                    <div><input type="radio" id="c1q1b" name="c1q1" value="b"><label for="c1q1b" class="ml-2 text-gray-700"> Acercarse, señalar el primer ejercicio y decir: "Solo haz este primero. Te reviso en 2 minutos." (Fragmentación)</label></div>
+                                    <div><input type="radio" id="c1q1c" name="c1q1" value="c"><label for="c1q1c" class="ml-2 text-gray-700"> Quitarle el recreo si no termina la tarea completa a tiempo.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">2. Un estudiante interrumpe constantemente la clase. ¿Qué estrategia de entorno ayudaría MÁS?</legend>
+                                    <div><input type="radio" id="c1q2a" name="c1q2" value="a"><label for="c1q2a" class="ml-2 text-gray-700"> Darle un "fidget" silencioso o una banda elástica en la silla para canalizar su necesidad de movimiento.</label></div>
+                                    <div><input type="radio" id="c1q2b" name="c1q2" value="b"><label for="c1q2b" class="ml-2 text-gray-700"> Cambiarlo de puesto lejos de sus amigos.</label></div>
+                                    <div><input type="radio" id="c1q2c" name="c1q2" value="c"><label for="c1q2c" class="ml-2 text-gray-700"> Ignorarlo hasta que levante la mano.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">3. ¿Por qué es mejor un temporizador VISUAL que una alarma auditiva para un estudiante con TDAH?</legend>
+                                    <div><input type="radio" id="c1q3a" name="c1q3" value="a"><label for="c1q3a" class="ml-2 text-gray-700"> Porque los temporizadores visuales son más silenciosos.</label></div>
+                                    <div><input type="radio" id="c1q3b" name="c1q3" value="b"><label for="c1q3b" class="ml-2 text-gray-700"> Porque hace tangible el paso del tiempo, algo que es abstracto y difícil de gestionar para las funciones ejecutivas.</label></div>
+                                    <div><input type="radio" id="c1q3c" name="c1q3" value="c"><label for="c1q3c" class="ml-2 text-gray-700"> Porque es más moderno y tecnológico.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">4. El "Refuerzo Positivo Inmediato" es crucial porque...</legend>
+                                    <div><input type="radio" id="c1q4a" name="c1q4" value="a"><label for="c1q4a" class="ml-2 text-gray-700"> El cerebro con TDAH tiene dificultades para conectar la acción (comportamiento) con una recompensa lejana (ej. al final de la semana).</label></div>
+                                    <div><input type="radio" id="c1q4b" name="c1q4" value="b"><label for="c1q4b" class="ml-2 text-gray-700"> Es la única forma de que el estudiante obedezca.</label></div>
+                                    <div><input type="radio" id="c1q4c" name="c1q4" value="c"><label for="c1q4c" class="ml-2 text-gray-700"> Funciona mejor que el castigo.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">5. ¿Cuál es el objetivo principal de las "Estrategias de Función Ejecutiva"?</legend>
+                                    <div><input type="radio" id="c1q5a" name="c1q5" value="a"><label for="c1q5a" class="ml-2 text-gray-700"> Hacer que el estudiante trabaje más rápido que los demás.</label></div>
+                                    <div><input type="radio" id="c1q5b" name="c1q5" value="b"><label for="c1q5b" class="ml-2 text-gray-700"> Actuar como un "soporte externo" (andamio) para las habilidades que el cerebro del estudiante aún está desarrollando.</label></div>
+                                    <div><input type="radio" id="c1q5c" name="c1q5" value="c"><label for="c1q5c" class="ml-2 text-gray-700"> Curar el TDAH.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">6. Dividir una tarea grande en pasos pequeños se llama:</legend>
+                                    <div><input type="radio" id="c1q6a" name="c1q6" value="a"><label for="c1q6a" class="ml-2 text-gray-700"> Fragmentación.</label></div>
+                                    <div><input type="radio" id="c1q6b" name="c1q6" value="b"><label for="c1q6b" class="ml-2 text-gray-700"> Temporización.</label></div>
+                                    <div><input type="radio" id="c1q6c" name="c1q6" value="c"><label for="c1q6c" class="ml-2 text-gray-700"> Refuerzo positivo.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">7. Un estudiante que se distrae fácil, olvida cosas y parece soñar despierto, probablemente tiene la presentación:</legend>
+                                    <div><input type="radio" id="c1q7a" name="c1q7" value="a"><label for="c1q7a" class="ml-2 text-gray-700"> Hiperactivo/Impulsivo.</label></div>
+                                    <div><input type="radio" id="c1q7b" name="c1q7" value="b"><label for="c1q7b" class="ml-2 text-gray-700"> Combinado.</label></div>
+                                    <div><input type="radio" id="c1q7c" name="c1q7" value="c"><label for="c1q7c" class="ml-2 text-gray-700"> Inatento.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">8. Las "Funciones Ejecutivas" se refieren a:</legend>
+                                    <div><input type="radio" id="c1q8a" name="c1q8" value="a"><label for="c1q8a" class="ml-2 text-gray-700"> La capacidad de correr rápido.</label></div>
+                                    <div><input type="radio" id="c1q8b" name="c1q8" value="b"><label for="c1q8b" class="ml-2 text-gray-700"> El "centro de control" del cerebro (organización, atención, impulsos).</label></div>
+                                    <div><input type="radio" id="c1q8c" name="c1q8" value="c"><label for="c1q8c" class="ml-2 text-gray-700"> La inteligencia académica.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">9. Un estudiante que se mueve constantemente, habla mucho e interrumpe tiene la presentación:</legend>
+                                    <div><input type="radio" id="c1q9a" name="c1q9" value="a"><label for="c1q9a" class="ml-2 text-gray-700"> Inatento.</label></div>
+                                    <div><input type="radio" id="c1q9b" name="c1q9" value="b"><label for="c1q9b" class="ml-2 text-gray-700"> Hiperactivo/Impulsivo.</label></div>
+                                    <div><input type="radio" id="c1q9c" name="c1q9" value="c"><label for="c1q9c" class="ml-2 text-gray-700"> Combinado.</label></div>
+                                </fieldset>
+
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">10. El TDAH es:</legend>
+                                    <div><input type="radio" id="c1q10a" name="c1q10" value="a"><label for="c1q10a" class="ml-2 text-gray-700"> Una condición neurobiológica.</label></div>
+                                    <div><input type="radio" id="c1q10b" name="c1q10" value="b"><label for="c1q10b" class="ml-2 text-gray-700"> Falta de disciplina o mala crianza.</label></div>
+                                    <div><input type="radio" id="c1q10c" name="c1q10" value="c"><label for="c1q10c" class="ml-2 text-gray-700"> Una excusa para no trabajar.</label></div>
+                                </fieldset>
+
+                            </div>
+                            <button onclick="checkTest('curso1', 10, ['b', 'a', 'b', 'a', 'b', 'a', 'c', 'b', 'b', 'a'])" class="mt-6 bg-purple-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-purple-700 transition-colors">Ver Resultados</button>
+                            <div id="results-curso1" class="mt-4 text-lg font-semibold hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Vista de Contenido: Curso 2 (CAA) -->
+                    <div id="curso2-view" class="hidden space-y-6">
+                        <button onclick="showCourseList()" class="flex items-center text-blue-600 font-semibold hover:underline">
+                            <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+                            Volver a Cursos
+                        </button>
+                        <h2 class="text-3xl font-bold text-blue-700 mb-4">Curso 2: Comunicación Aumentativa y Alternativa (CAA)</h2>
+                        
+                        <!-- Módulo 1 -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-3">Módulo 1: ¿Qué es la CAA?</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">
+                                La Comunicación Aumentativa y Alternativa (CAA) incluye todas las formas de comunicación (aparte del habla oral) que se utilizan para expresar pensamientos, necesidades, deseos e ideas.
+                            </p>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>Aumentativa:</strong> Apoya el habla existente (ej. usar gestos mientras se habla).</li>
+                                <li><strong>Alternativa:</strong> Se usa en lugar del habla (ej. usar un dispositivo electrónico).</li>
+                            </ul>
+                            <p class="text-gray-700 leading-relaxed mt-4">
+                                <strong>Importante:</strong> Usar CAA <strong>no impide</strong> el desarrollo del habla. Al contrario, a menudo lo fomenta al reducir la frustración y modelar el lenguaje.
+                            </p>
+                        </div>
+
+                        <!-- Módulo 2 -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-3">Módulo 2: Tipos de CAA</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">La CAA se divide en dos categorías principales:</p>
+                            
+                            <!-- Placeholder de Imagen -->
+                            <img src="https://placehold.co/600x200/dbeafe/1d4ed8?text=Diagrama:+Sin+Ayuda+vs+Con+Ayuda" alt="Diagrama de tipos de CAA" class="w-full h-auto rounded-lg mb-4 bg-blue-100">
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-lg border">
+                                    <h4 class="font-semibold text-gray-800">1. Sin Ayuda (No-Tecnológica)</h4>
+                                    <p class="text-sm text-gray-600">No se necesita equipamiento externo. Se usa el propio cuerpo.</p>
+                                    <ul class="list-disc list-inside text-sm text-gray-700 mt-2">
+                                        <li>Gestos</li>
+                                        <li>Lenguaje de señas</li>
+                                        <li>Expresiones faciales</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg border">
+                                    <h4 class="font-semibold text-gray-800">2. Con Ayuda (Tecnológica)</h4>
+                                    <p class="text-sm text-gray-600">Se requiere un objeto o dispositivo.</p>
+                                    <ul class="list-disc list-inside text-sm text-gray-700 mt-2">
+                                        <li><strong>Baja Tecnología:</strong> Tableros de pictogramas (PECS), cuadernos de comunicación, lápiz y papel.</li>
+                                        <li><strong>Alta Tecnología:</strong> Dispositivos generadores de voz (tablets con software especializado).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Módulo 3 -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-3">Módulo 3: Implementación en el Aula</h3>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>Modelado:</strong> ¡La estrategia más importante! Usa el sistema de CAA del estudiante para comunicarte TÚ con él. Si quieres que use el pictograma de "jugar", tú debes señalar "jugar" cuando hables de eso.</li>
+                                <li><strong>Siempre Disponible:</strong> El sistema de CAA debe estar accesible para el estudiante en todo momento. Es su voz.</li>
+                                <li><strong>Presumir Competencia:</strong> Siempre asume que el estudiante tiene algo que decir. Dale el tiempo y la oportunidad de expresarse.</li>
+                                <li><strong>Integración:</strong> Usa la CAA en todas las actividades: lectura, matemáticas, recreo. No es solo para "pedir cosas".</li>
+                            </ul>
+                        </div>
+
+                        <!-- Prueba Curso 2 -->
+                        <div class="card border-l-4 border-blue-500">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Prueba de Aprendizaje: CAA</h3>
+                            <div class="space-y-6">
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">1. ¿Cuál es la estrategia MÁS importante para enseñar CAA?</legend>
+                                    <div><input type="radio" id="c2q1a" name="c2q1" value="a"><label for="c2q1a" class="ml-2 text-gray-700"> El modelado (el adulto usa el sistema del estudiante).</label></div>
+                                    <div><input type="radio" id="c2q1b" name="c2q1" value="b"><label for="c2q1b" class="ml-2 text-gray-700"> Pruebas semanales para ver si el estudiante memorizó los iconos.</label></div>
+                                    <div><input type="radio" id="c2q1c" name="c2q1" value="c"><label for="c2q1c" class="ml-2 text-gray-700"> Asegurarse de que el estudiante solo use la CAA para pedir cosas.</label></div>
+                                </fieldset>
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">2. ¿Usar CAA impide el desarrollo del habla?</legend>
+                                    <div><input type="radio" id="c2q2a" name="c2q2" value="a"><label for="c2q2a" class="ml-2 text-gray-700"> Sí, el estudiante se vuelve flojo y no intenta hablar.</label></div>
+                                    <div><input type="radio" id="c2q2b" name="c2q2" value="b"><label for="c2q2b" class="ml-2 text-gray-700"> No, de hecho, a menudo fomenta el habla al reducir la frustración.</label></div>
+                                </fieldset>
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">3. Usar gestos y lenguaje de señas es considerado CAA...</legend>
+                                    <div><input type="radio" id="c2q3a" name="c2q3" value="a"><label for="c2q3a" class="ml-2 text-gray-700"> Con Ayuda (Alta Tecnología).</label></div>
+                                    <div><input type="radio" id="c2q3b" name="c2q3" value="b"><label for="c2q3b" class="ml-2 text-gray-700"> Sin Ayuda (No Tecnológica).</label></div>
+                                    <div><input type="radio" id="c2q3c" name="c2q3" value="c"><label for="c2q3c" class="ml-2 text-gray-700"> Con Ayuda (Baja Tecnología).</label></div>
+                                </fieldset>
+                            </div>
+                            <button onclick="checkTest('curso2', 3, ['a', 'b', 'b'])" class="mt-6 bg-blue-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors">Ver Resultados</button>
+                            <div id="results-curso2" class="mt-4 text-lg font-semibold hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Vista de Contenido: Curso 3 (DUA) -->
+                    <div id="curso3-view" class="hidden space-y-6">
+                        <button onclick="showCourseList()" class="flex items-center text-blue-600 font-semibold hover:underline">
+                            <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i>
+                            Volver a Cursos
+                        </button>
+                        <h2 class="text-3xl font-bold text-green-700 mb-4">Curso 3: Diseño Universal de Aprendizaje (DUA)</h2>
+                        
+                        <!-- Módulo 1 -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-3">Módulo 1: ¿Qué es el DUA?</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">
+                                El Diseño Universal de Aprendizaje (DUA) no es una estrategia individual, sino un <strong>marco de planificación curricular</strong>. Su objetivo es crear experiencias de aprendizaje que sean accesibles y efectivas para <strong>todos</strong> los estudiantes desde el principio.
+                            </p>
+                            <p class="text-gray-700 leading-relaxed">
+                                Piensa en una rampa en un edificio: fue diseñada para usuarios de sillas de ruedas, pero también beneficia a padres con coches de bebé, personas con maletas y repartidores. El DUA aplica esa misma lógica al aula: <strong>lo que es esencial para algunos, es bueno para todos.</strong>
+                            </p>
+                        </div>
+
+                        <!-- Módulo 2 -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-3">Módulo 2: Los 3 Principios del DUA</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">El DUA se basa en tres principios fundamentales:</p>
+                            
+                            <!-- Placeholder de Imagen -->
+                            <img src="https://placehold.co/600x200/dcfce7/15803d?text=Diagrama:+3+Principios+del+DUA" alt="Diagrama de los 3 principios del DUA" class="w-full h-auto rounded-lg mb-4 bg-green-100">
+                            
+                            <div class="space-y-4">
+                                <div class="bg-gray-50 p-4 rounded-lg border">
+                                    <h4 class="font-semibold text-gray-800">1. Proporcionar Múltiples Formas de Representación (el "QUÉ" del aprendizaje)</h4>
+                                    <p class="text-sm text-gray-700 mt-1">Ofrecer la información de diferentes maneras. No todos aprenden mejor leyendo un texto.</p>
+                                    <p class="text-sm text-gray-700 mt-1"><strong>Ej:</strong> Presentar un concepto histórico mediante un texto (lectura), un video (visual/auditivo) y un mapa conceptual (visual).</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg border">
+                                    <h4 class="font-semibold text-gray-800">2. Proporcionar Múltiples Formas de Acción y Expresión (el "CÓMO" del aprendizaje)</h4>
+                                    <p class="text-sm text-gray-700 mt-1">Dar a los estudiantes opciones para demostrar lo que saben. No todos se expresan mejor escribiendo un ensayo.</p>
+                                    <p class="text-sm text-gray-700 mt-1"><strong>Ej:</strong> En lugar de un examen escrito, permitir elegir entre hacer un podcast, una presentación oral, un cómic o un ensayo.</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg border">
+                                    <h4 class="font-semibold text-gray-800">3. Proporcionar Múltiples Formas de Implicación (el "POR QUÉ" del aprendizaje)</h4>
+                                    <p class="text-sm text-gray-700 mt-1">Conectar con los intereses de los estudiantes y mantenerlos motivados.</p>
+                                    <p class="text-sm text-gray-700 mt-1"><strong>Ej:</strong> Permitir que los estudiantes elijan el tema de su proyecto (dentro de los objetivos de la unidad) o conectar la lección con problemas del mundo real.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prueba Curso 3 -->
+                        <div class="card border-l-4 border-green-500">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Prueba de Aprendizaje: DUA</h3>
+                            <div class="space-y-6">
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">1. Permitir a un estudiante elegir entre escribir un ensayo o grabar un video es un ejemplo del principio de...</legend>
+                                    <div><input type="radio" id="c3q1a" name="c3q1" value="a"><label for="c3q1a" class="ml-2 text-gray-700"> Representación (el "Qué").</label></div>
+                                    <div><input type="radio" id="c3q1b" name="c3q1" value="b"><label for="c3q1b" class="ml-2 text-gray-700"> Acción y Expresión (el "Cómo").</label></div>
+                                    <div><input type="radio" id="c3q1c" name="c3q1" value="c"><label for="c3q1c" class="ml-2 text-gray-700"> Implicación (el "Por qué").</label></div>
+                                </fieldset>
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">2. La analogía de la "rampa del edificio" se usa para explicar que el DUA...</legend>
+                                    <div><input type="radio" id="c3q2a" name="c3q2" value="a"><label for="c3q2a" class="ml-2 text-gray-700"> Solo beneficia a estudiantes con discapacidades físicas.</label></div>
+                                    <div><input type="radio" id="c3q2b" name="c3q2" value="b"><label for="c3q2b" class="ml-2 text-gray-700"> Es caro y difícil de implementar.</label></div>
+                                    <div><input type="radio" id="c3q2c" name="c3q2" value="c"><label for="c3q2c" class="ml-2 text-gray-700"> Beneficia a todos los estudiantes, aunque sea esencial solo para algunos.</label></div>
+                                </fieldset>
+                                <fieldset class="space-y-2">
+                                    <legend class="font-semibold text-gray-700">3. Mostrar un video y además entregar una transcripción del audio de ese video es un ejemplo de...</legend>
+                                    <div><input type="radio" id="c3q3a" name="c3q3" value="a"><label for="c3q3a" class="ml-2 text-gray-700"> Múltiples Formas de Representación (el "Qué").</label></div>
+                                    <div><input type="radio" id="c3q3b" name="c3q3" value="b"><label for="c3q3b" class="ml-2 text-gray-700"> Múltiples Formas de Implicación (el "Por qué").</label></div>
+                                </fieldset>
+                            </div>
+                            <button onclick="checkTest('curso3', 3, ['b', 'c', 'a'])" class="mt-6 bg-green-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-green-700 transition-colors">Ver Resultados</button>
+                            <div id="results-curso3" class="mt-4 text-lg font-semibold hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pestaña: Herramientas Visuales -->
+                <div id="content-herramientas" class="tab-content" role="tabpanel">
+                    <h2 class="text-3xl font-bold text-yellow-700 mb-4">Herramientas Visuales Rápidas</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">Usa estas herramientas directamente en la pantalla con tu estudiante para ayudar en la comunicación y regulación.</p>
+                    
+                    <div class="grid grid-cols-1 gap-8 items-start">
+                        
+                        <!-- Termómetro Emocional -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Termómetro Emocional</h3>
+                            <p class="text-gray-600 text-center mb-4">"¿Cómo te sientes ahora?"</p>
+                            <div class="thermometer">
+                                <!-- NIVELES REORDENADOS DE 1 A 5 -->
+                                <div class="thermometer-level bg-green-600">
+                                    <i data-lucide="sun"></i>
+                                    <span>1. Calmado/Listo</span>
+                                </div>
+                                <div class="thermometer-level bg-blue-500">
+                                    <i data-lucide="cloud"></i>
+                                    <span>2. Distraído</span>
+                                </div>
+                                <div class="thermometer-level bg-yellow-400 !text-gray-800">
+                                    <i data-lucide="cloud-drizzle"></i>
+                                    <span>3. Inquieto</span>
+                                </div>
+                                <div class="thermometer-level bg-orange-500">
+                                    <i data-lucide="cloud-lightning"></i>
+                                    <span>4. Ansioso</span>
+                                </div>
+                                <div class="thermometer-level bg-red-600">
+                                    <i data-lucide="alert-octagon"></i>
+                                    <span>5. Explosión</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rueda de Descanso -->
+                        <div class="card">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Opciones de Descanso Sensorial</h3>
+                            <p class="text-gray-600 text-center mb-4">"¿Qué necesita tu cuerpo?"</p>
+                            <div class="option-wheel">
+                                <button class="option-button">
+                                    <i data-lucide="wind" class="text-blue-600"></i>
+                                    <span>Respirar</span>
+                                </button>
+                                <button class="option-button">
+                                    <i data-lucide="move" class="text-green-600"></i>
+                                    <span>Moverse/Estirar</span>
+                                </button>
+                                <button class="option-button">
+                                    <i data-lucide="glass-water" class="text-cyan-600"></i>
+                                    <span>Beber Agua</span>
+                                </button>
+                                <button class="option-button">
+                                    <i data-lucide="headphones" class="text-purple-600"></i>
+                                    <span>Música/Silencio</span>
+                                </button>
+                                <button class="option-button">
+                                    <i data-lucide="hand" class="text-orange-600"></i>
+                                    <span>Masaje de Manos</span>
+                                </button>
+                                <button class="option-button">
+                                    <i data-lucide="eye-off" class="text-gray-600"></i>
+                                    <span>Cerrar Ojos</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Pestaña: Recursos -->
+                <div id="content-recursos" class="tab-content" role="tabpanel">
+                    <h2 class="text-3xl font-bold text-blue-700 mb-4">Recursos y Herramientas</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">Explora y descarga guías, protocolos e infografías para apoyar tu labor docente.</p>
+
+                    <div class="grid grid-cols-1 gap-8">
+                        
+                        <!-- Diagrama de Flujo de Crisis (HTML/CSS) -->
+                        <div class="text-center">
+                            <h3 class="text-2xl font-semibold text-red-700 mb-4">Diagrama: Pasos para el Manejo de Crisis</h3>
+                            <p class="text-gray-700 mb-6">Un resumen visual rápido para tener a mano en momentos clave.</p>
+                            
+                            <div class="space-y-4 max-w-md mx-auto">
+                                <!-- Fase 1 -->
+                                <div class="card !bg-red-100 !border-red-300 text-left">
+                                    <div class="flex items-center mb-2">
+                                        <i data-lucide="alert-triangle" class="w-6 h-6 text-red-700 mr-2"></i>
+                                        <h4 class="text-lg font-bold text-red-800">FASE 1: ALERTA ROJA (Crisis)</h4>
+                                    </div>
+                                    <ol class="list-decimal list-inside text-red-900 space-y-1">
+                                        <li>Mantén la calma (Respira).</li>
+                                        <li>Asegura el entorno (Espacio seguro).</li>
+                                        <li>Reduce estímulos (Luces/Ruido).</li>
+                                    </ol>
+                                </div>
+                                
+                                <div class="flex justify-center">
+                                    <i data-lucide="arrow-down" class="w-8 h-8 text-gray-400"></i>
+                                </div>
+                
+                                <!-- Fase 2 -->
+                                <div class="card !bg-orange-100 !border-orange-300 text-left">
+                                    <div class="flex items-center mb-2">
+                                        <i data-lucide="pause-circle" class="w-6 h-6 text-orange-700 mr-2"></i>
+                                        <h4 class="text-lg font-bold text-orange-800">FASE 2: APOYO Y ESPERA</h4>
+                                    </div>
+                                    <ol class="list-decimal list-inside text-orange-900 space-y-1" start="4">
+                                        <li>Ofrece apoyo minimalista ("Estoy aquí", "Respira").</li>
+                                        <li>Espera (Sin preguntas / Sin castigar).</li>
+                                        <li>Ofrece confort (Agua, manta, silencio).</li>
+                                    </ol>
+                                </div>
+                
+                                <div class="flex justify-center">
+                                    <i data-lucide="arrow-down" class="w-8 h-8 text-gray-400"></i>
+                                </div>
+                
+                                <!-- Fase 3 -->
+                                <div class="card !bg-green-100 !border-green-300 text-left">
+                                    <div class="flex items-center mb-2">
+                                        <i data-lucide="lightbulb" class="w-6 h-6 text-green-700 mr-2"></i>
+                                        <h4 class="text-lg font-bold text-green-800">FASE 3: REFLEXIÓN (Post-Crisis)</h4>
+                                    </div>
+                                    <ol class="list-decimal list-inside text-green-900 space-y-1" start="7">
+                                        <li>Habla después (Usa visuales).</li>
+                                        <li>Identifica disparadores.</li>
+                                        <li>Identifica un plan futuro (Próxima vez...).</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Protocolo -->
+                        <div>
+                            <h3 class="text-2xl font-semibold text-orange-700 mb-4 mt-8">Protocolo de Acción ante Desregulación Emocional</h3>
+                            <p class="text-gray-700 mb-4">Un protocolo sugerido para la intervención rápida y efectiva.</p>
+                            <div class="card border-orange-300 bg-orange-50 p-6">
+                                <h4 class="text-xl font-bold text-orange-800 mb-3">PROTOCOLO NEURODIVERNET: Fase de Crisis</h4>
+                                <ol class="list-decimal list-inside space-y-2 text-gray-800">
+                                    <li><strong>Observar y Evaluar:</strong> Identifica señales de desregulación (cambios en conducta, vocalizaciones, búsqueda/evitación sensorial). ¿Hay riesgo para sí mismo o para otros?</li>
+                                    <li><strong>Garantizar Seguridad:</strong> Si hay riesgo, actúa para asegurar el entorno. Crea espacio. Si es posible, guía al estudiante a un "espacio de calma" preestablecido.</li>
+                                    <li><strong>Mantener Calma y Tono Neutro:</strong> Tu estado emocional es clave. Usa una voz baja, lenta y constante. Reduce tu lenguaje verbal.</li>
+                                    <li><strong>Ofrecer Apoyo Minimalista:</strong> "¿Necesitas espacio?", "¿Quieres agua?", "¿Podemos respirar juntos?". Evita preguntas abiertas o confrontaciones.</li>
+                                    <li><strong>Reducir Estímulos:</strong> Baja luces, reduce ruido, pide a otros estudiantes que mantengan silencio o se alejen.</li>
+                                    <li><strong>Esperar:</strong> Permite que la crisis disminuya. No esperes una respuesta inmediata ni razonamiento.</li>
+                                    <li><strong>Post-Crisis (cuando la calma regresa):</strong> Ofrece confort. No analices el evento inmediatamente. Después, cuando esté listo, usa comunicación simple (visuales, historias sociales) para reflexionar sobre lo ocurrido y planificar para el futuro.</li>
+                                </ol>
+                            </div>
+                            <button class="mt-4 bg-blue-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center">
+                                <i data-lucide="download" class="w-5 h-5 mr-2"></i> Descargar Protocolo
+                            </button>
+                        </div>
+
+                        <!-- Guía Rápida -->
+                        <div>
+                            <h3 class="text-2xl font-semibold text-green-700 mb-4 mt-8">Guía Rápida: Comunicación Efectiva con Estudiantes Neurodivergentes</h3>
+                            <p class="text-gray-700 mb-4">Consejos prácticos para mejorar la interacción diaria.</p>
+                            <div class="card border-green-300 bg-green-50 p-6">
+                                <h4 class="text-xl font-bold text-green-800 mb-3">Claves de Comunicación</h4>
+                                <ul class="list-disc list-inside space-y-2 text-gray-800">
+                                    <li><strong>Sé Literal:</strong> Evita metáforas, sarcasmo o dobles sentidos. Di exactamente lo que quieres decir.</li>
+                                    <li><strong>Corto y Claro:</strong> Las instrucciones largas pueden ser abrumadoras. Divide en pasos. "Primero, abre tu libro. Luego, lee la página 10."</li>
+                                    <li><strong>Tiempo Extra:</strong> Permite tiempo adicional para procesar la información y responder.</li>
+                                    <li><strong>Apoyos Visuales:</strong> Combina tus palabras con gestos, imágenes, pictogramas o texto escrito.</li>
+                                    <li><strong>Confirma Compresión:</strong> En lugar de "¿Entendiste?", pregunta "Dime qué tienes que hacer ahora" o "Muéstrame el primer paso".</li>
+                                    <li><strong>Valida Siempre:</strong> Reconoce sus esfuerzos y sentimientos, aunque no los entiendas completamente. "Entiendo que esto es complicado."</li>
+                                </ul>
+                            </div>
+                            <button class="mt-4 bg-blue-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center">
+                                <i data-lucide="download" class="w-5 h-5 mr-2"></i> Descargar Guía Rápida
+                            </button>
+                        </div>
+                        
+                        <!-- Normativa Chilena -->
+                        <div>
+                            <h3 class="text-2xl font-semibold text-purple-700 mb-4 mt-8">Resumen: Normativa Chilena sobre Neurodiversidad en Educación</h3>
+                            <p class="text-gray-700 mb-4">Conoce el marco legal que protege y promueve la inclusión en Chile.</p>
+                            <div class="card border-purple-300 bg-purple-50 p-6">
+                                <h4 class="text-xl font-bold text-purple-800 mb-3">Leyes Clave en Chile</h4>
+                                <ul class="list-disc list-inside space-y-3 text-gray-800">
+                                    <li>
+                                        <strong>Ley de Inclusión Escolar (Ley N° 20.845, 2015):</strong> <br>
+                                        Establece que los establecimientos educacionales deben ser inclusivos y no pueden discriminar arbitrariamente. Promueve la eliminación de barreras para el aprendizaje y la participación. Es la base para que ningún estudiante sea excluido por su condición.
+                                    </li>
+                                    <li>
+                                        <strong>Decreto N° 83 (2015):</strong> <br>
+                                        Aprueba criterios y orientaciones de adecuación curricular para estudiantes con necesidades educativas especiales (NEE) de Educación Parvularia y Educación Básica. Permite flexibilizar y diversificar el currículum para responder a la diversidad del alumnado, incluyendo a estudiantes neurodivergentes.
+                                    </li>
+                                    <li>
+                                        <strong>Ley TEA (Ley N° 21.545, 2023):</strong> <br>
+                                        Promueve la inclusión, atención integral y protección de los derechos de las personas con Trastorno del Espectro Autista. En el ámbito educativo, busca asegurar el acceso, la permanencia y el progreso en el sistema educativo regular, con los apoyos necesarios. Prohíbe la discriminación y fomenta la capacitación de profesionales.
+                                    </li>
+
+                                </ul>
+                                <p class="text-gray-600 text-sm mt-4 italic">Esta información es un resumen y no reemplaza la consulta directa de la legislación vigente. Consulta fuentes oficiales para detalles.</p>
+                            </div>
+                            <button class="mt-4 bg-blue-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center">
+                                <i data-lucide="download" class="w-5 h-5 mr-2"></i> Descargar Resumen Legal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pestaña: Autoevaluación -->
+                <div id="content-autoevaluacion" class="tab-content" role="tabpanel">
+                    <h2 class="text-3xl font-bold text-indigo-700 mb-4">Autoevaluación</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">Cuestionarios interactivos para reflexionar sobre tus prácticas inclusivas, con retroalimentación inmediata.</p>
+                    
+                    <div class="card">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-6">Test Rápido: ¿Qué tan inclusiva es mi aula?</h3>
+                        
+                        <div class="space-y-8">
+                            <!-- Pregunta 1 -->
+                            <fieldset class="space-y-2">
+                                <legend class="font-semibold text-gray-700 mb-2">Pregunta 1: Cuando un estudiante tiene dificultades para iniciar una tarea, yo suelo...</legend>
+                                <div class="flex items-center">
+                                    <input id="aq1a" name="aq1" type="radio" value="a" class="h-4 w-4 text-indigo-600 border-gray-300">
+                                    <label for="aq1a" class="ml-3 block text-sm text-gray-700">Repetir la instrucción verbalmente con más firmeza.</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input id="aq1b" name="aq1" type="radio" value="b" class="h-4 w-4 text-indigo-600 border-gray-300">
+                                    <label for="aq1b" class="ml-3 block text-sm text-gray-700">Dividir la tarea en pasos más pequeños y escribir el primer paso.</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input id="aq1c" name="aq1" type="radio" value="c" class="h-4 w-4 text-indigo-600 border-gray-300">
+                                    <label for="aq1c" class="ml-3 block text-sm text-gray-700">Asumir que está siendo desafiante y aplicar una consecuencia.</label>
+                                </div>
+                                <div id="feedback-aq1" class="mt-2 text-sm font-medium hidden p-3 rounded-lg"></div>
+                            </fieldset>
+
+                            <!-- Pregunta 2 -->
+                            <fieldset class="space-y-2">
+                                <legend class="font-semibold text-gray-700 mb-2">Pregunta 2: ¿Qué adaptaciones sensoriales ofrezco en mi aula? (Marca todas las que apliquen)</legend>
+                                <div class="flex items-center">
+                                    <input id="aq2a" name="aq2" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                                    <label for="aq2a" class="ml-3 block text-sm text-gray-700">Permito el uso de "fidgets" u objetos de manipulación silenciosos.</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input id="aq2b" name="aq2" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                                    <label for="aq2b" class="ml-3 block text-sm text-gray-700">Permito el uso de auriculares con cancelación de ruido durante el trabajo.</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input id="aq2c" name="aq2" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                                    <label for="aq2c" class="ml-3 block text-sm text-gray-700">Tengo un "espacio de calma" o rincón tranquilo en el aula.</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input id="aq2d" name="aq2" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                                    <label for="aq2d" class="ml-3 block text-sm text-gray-700">Intento atenuar las luces fluorescentes (ej. usando filtros o lámparas).</label>
+                                </div>
+                                <div id="feedback-aq2" class="mt-2 text-sm font-medium hidden p-3 rounded-lg"></div>
+                            </fieldset>
+                            
+                            <!-- Pregunta 3 -->
+                            <fieldset class="space-y-2">
+                                <legend class="font-semibold text-gray-700 mb-2">Pregunta 3: Mi estilo de comunicación principal al dar instrucciones es...</legend>
+                                <div class="flex items-center">
+                                    <input id="aq3a" name="aq3" type="radio" value="a" class="h-4 w-4 text-indigo-600 border-gray-300">
+                                    <label for="aq3a" class="ml-3 block text-sm text-gray-700">Principalmente verbal, explicando todo en detalle una vez.</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input id="aq3b" name="aq3" type="radio" value="b" class="h-4 w-4 text-indigo-600 border-gray-300">
+                                    <label for="aq3b" class="ml-3 block text-sm text-gray-700">Verbal y visual (ej. digo la instrucción y la escribo en la pizarra).</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input id="aq3c" name="aq3" type="radio" value="c" class="h-4 w-4 text-indigo-600 border-gray-300">
+                                    <label for="aq3c" class="ml-3 block text-sm text-gray-700">Verbal, y pido a los estudiantes que me repitan lo que dije.</label>
+                                </div>
+                                <div id="feedback-aq3" class="mt-2 text-sm font-medium hidden p-3 rounded-lg"></div>
+                            </fieldset>
+                        </div>
+
+                        <div class="flex space-x-4 mt-8">
+                            <button onclick="checkAutoevaluacion()" class="bg-indigo-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-indigo-700 transition-colors">Ver Retroalimentación</button>
+                            <button onclick="resetAutoevaluacion()" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg font-semibold hover:bg-gray-300 transition-colors">Limpiar Respuestas</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pestaña: Glosario -->
+                <div id="content-glosario" class="tab-content" role="tabpanel">
+                    <h2 class="text-3xl font-bold text-cyan-700 mb-6">Glosario de Términos Clave</h2>
+                    <dl>
+                        <div class="glossary-term">
+                            <dt>Neurodiversidad</dt>
+                            <dd>La idea de que las diferencias neurológicas (como el autismo, TDAH, dislexia) son variaciones naturales del genoma humano, no "desórdenes" que deban ser curados. Es un paradigma de aceptación y diversidad.</dd>
+                        </div>
+
+                        <div class="glossary-term">
+                            <dt>Neurotípico (NT)</dt>
+                            <dd>Término usado para describir a personas cuyo desarrollo y funcionamiento neurológico se alinea con lo que la sociedad considera "estándar" o "típico".</dd>
+                        </div>
+
+                        <div class="glossary-term">
+                            <dt>Neurodivergente (ND)</dt>
+                            <dd>Término usado para describir a personas cuyo cerebro funciona de manera diferente a la considerada "estándar". Incluye, pero no se limita a, autismo, TDAH, dislexia, discalculia, etc.</dd>
+                        </div>
+
+                        <div class="glossary-term">
+                            <dt>TDAH (Trastorno por Déficit de Atención e Hiperactividad)</dt>
+                            <dd>Una condición neurobiológica que afecta las funciones ejecutivas, impactando la capacidad de regular la atención, el control de impulsos y los niveles de actividad.</dd>
+                        </div>
+
+                        <div class="glossary-term">
+                            <dt>TEA (Trastorno del Espectro Autista)</dt>
+                            <dd>Una condición del neurodesarrollo que afecta cómo una persona interactúa socialmente, se comunica y experimenta el mundo sensorial. Es un "espectro" debido a la amplia variedad de perfiles y necesidades.</dd>
+                        </div>
+
+                        <div class="glossary-term">
+                            <dt>Alexitimia</dt>
+                            <dd>Una dificultad para identificar, diferenciar y/o describir las propias emociones. A menudo se experimentan las emociones como sensaciones físicas confusas.</dd>
+                        </div>
+
+                        <div class="glossary-term">
+                            <dt>DUA (Diseño Universal de Aprendizaje)</dt>
+                            <dd>Un marco de planificación educativa que busca crear un currículo flexible y accesible para todos los estudiantes desde el inicio, eliminando barreras al aprendizaje.</dd>
+                        </div>
+
+                        <div class="glossary-term">
+                            <dt>CAA (Comunicación Aumentativa y Alternativa)</dt>
+                            <dd>Cualquier sistema o método de comunicación (gestos, pictogramas, dispositivos) que se usa para "aumentar" (apoyar) o "alternar" (reemplazar) el habla oral.</dd>
+                        </div>
+
+                        <div class="glossary-term">
+                            <dt>Función Ejecutiva</dt>
+                            <dd>El "centro de control" o "gerente" del cerebro. Incluye habilidades como la planificación, organización, memoria de trabajo, inicio de tareas, control inhibitorio y flexibilidad mental.</dd>
+                        </div>
+                        
+                        <div class="glossary-term">
+                            <dt>Desregulación</dt>
+                            <dd>Una respuesta emocional y fisiológica intensa a una sobrecarga (sensorial, emocional, cognitiva). No es un "berrinche" voluntario, sino una pérdida temporal de control.</dd>
+                        </div>
+                        
+                        <div class="glossary-term">
+                            <dt>Co-regulación</dt>
+                            <dd>El proceso mediante el cual un individuo ayuda a otro a calmar su sistema nervioso. En el aula, la calma y tranquilidad del docente actúa como un ancla para ayudar al estudiante a volver a un estado de calma.</dd>
+                        </div>
+                    </dl>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-500 text-sm mt-6">
+            <p>Este es un recurso de apoyo y no reemplaza el consejo profesional.</p>
+            <p>&copy; 2025 Neurodivernet. Creado como herramienta de apoyo docente.</p>
+        </footer>
+    </div>
+
+    <script>
+        let currentCourse = null; // Variable para rastrear el curso activo
+
+        // Función de JavaScript para cambiar entre pestañas
+        function showTab(tabName) {
+            // Ocultar todo el contenido
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.style.display = 'none';
+            });
+
+            // Quitar la clase 'active' de todos los botones
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => {
+                button.classList.remove('active');
+                button.setAttribute('aria-selected', 'false');
+            });
+
+            // Si estamos cambiando de pestaña, cerrar cualquier curso abierto
+            if (currentCourse) {
+                showCourseList();
+            }
+
+            // Mostrar el contenido de la pestaña seleccionada
+            const selectedContent = document.getElementById('content-' + tabName);
+            if (selectedContent) {
+                selectedContent.style.display = 'block';
+            }
+
+            // Añadir la clase 'active' al botón presionado
+            const selectedButton = document.querySelector(`[onclick="showTab('${tabName}')"]`);
+            if (selectedButton) {
+                selectedButton.classList.add('active');
+                selectedButton.setAttribute('aria-selected', 'true');
+            }
+
+            // Recargar iconos de Lucide (importante para pestañas que se muestran)
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        }
+
+        // --- Lógica de Cursos ---
+
+        function showCourse(courseId) {
+            currentCourse = courseId;
+            document.getElementById('course-list-view').style.display = 'none';
+            document.getElementById(courseId + '-view').style.display = 'block';
+            // Recargar iconos para el curso
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        }
+
+        function showCourseList() {
+            if (currentCourse) {
+                document.getElementById(currentCourse + '-view').style.display = 'none';
+                currentCourse = null;
+            }
+            document.getElementById('course-list-view').style.display = 'block';
+            // Recargar iconos para la lista
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        }
+
+        function checkTest(courseId, totalQuestions, correctAnswers) {
+            let score = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                const radios = document.getElementsByName(courseId.charAt(0) + courseId.slice(-1) + 'q' + i);
+                for (let j = 0; j < radios.length; j++) {
+                    if (radios[j].checked && radios[j].value === correctAnswers[i - 1]) {
+                        score++;
+                    }
+                }
+            }
+            
+            const resultsDiv = document.getElementById('results-' + courseId);
+            resultsDiv.textContent = `Tu puntuación: ${score} de ${totalQuestions}`;
+            resultsDiv.classList.remove('hidden', 'text-green-700', 'text-yellow-700', 'text-red-700');
+
+            if (score / totalQuestions >= 0.8) {
+                resultsDiv.classList.add('text-green-700');
+            } else if (score / totalQuestions >= 0.5) {
+                resultsDiv.classList.add('text-yellow-700');
+            } else {
+                resultsDiv.classList.add('text-red-700');
+            }
+        }
+
+
+        // --- Lógica de Autoevaluación ---
+
+        function checkAutoevaluacion() {
+            // Pregunta 1
+            const aq1 = document.querySelector('input[name="aq1"]:checked');
+            const f1 = document.getElementById('feedback-aq1');
+            if (aq1) {
+                f1.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+                if (aq1.value === 'b') {
+                    f1.textContent = '¡Excelente! Esta es una estrategia de función ejecutiva clave (fragmentación) que reduce la sensación de agobio.';
+                    f1.classList.add('bg-green-100', 'text-green-800');
+                } else {
+                    f1.textContent = 'Intenta de nuevo. Repetir o castigar puede aumentar la frustración. La clave es facilitar el inicio de la tarea.';
+                    f1.classList.add('bg-red-100', 'text-red-800');
+                }
+            }
+
+            // Pregunta 2
+            const aq2a = document.getElementById('aq2a').checked;
+            const aq2b = document.getElementById('aq2b').checked;
+            const aq2c = document.getElementById('aq2c').checked;
+            const aq2d = document.getElementById('aq2d').checked;
+            const f2 = document.getElementById('feedback-aq2');
+            let count = (aq2a ? 1:0) + (aq2b ? 1:0) + (aq2c ? 1:0) + (aq2d ? 1:0);
+            
+            f2.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-yellow-100', 'text-yellow-800');
+            if (count >= 2) {
+                f2.textContent = '¡Muy bien! Ofrecer múltiples opciones sensoriales es clave para la autorregulación.';
+                f2.classList.add('bg-green-100', 'text-green-800');
+            } else if (count === 1) {
+                f2.textContent = '¡Es un buen comienzo! Intenta incorporar más de una opción sensorial.';
+                f2.classList.add('bg-yellow-100', 'text-yellow-800');
+            } else {
+                f2.textContent = 'Este es un buen punto para empezar. Ofrecer adaptaciones sensoriales puede reducir la sobrecarga.';
+                f2.classList.add('bg-yellow-100', 'text-yellow-800');
+            }
+
+            // Pregunta 3
+            const aq3 = document.querySelector('input[name="aq3"]:checked');
+            const f3 = document.getElementById('feedback-aq3');
+            if (aq3) {
+                f3.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-yellow-100', 'text-yellow-800');
+                if (aq3.value === 'b') {
+                    f3.textContent = '¡Perfecto! Combinar lo verbal y lo visual (Principio DUA) apoya la memoria de trabajo y da permanencia a la instrucción.';
+                    f3.classList.add('bg-green-100', 'text-green-800');
+                } else {
+                    f3.textContent = 'Es una opción válida, pero combinar lo verbal con lo visual suele ser más efectivo, ya que no todos procesan bien la información auditiva.';
+                    f3.classList.add('bg-yellow-100', 'text-yellow-800');
+                }
+            }
+        }
+
+        function resetAutoevaluacion() {
+            // Limpiar radios
+            const radios = document.querySelectorAll('#content-autoevaluacion input[type="radio"]');
+            radios.forEach(radio => radio.checked = false);
+
+            // Limpiar checkboxes
+            const checkboxes = document.querySelectorAll('#content-autoevaluacion input[type="checkbox"]');
+            checkboxes.forEach(checkbox => checkbox.checked = false);
+
+            // Ocultar feedback
+            const feedbacks = document.querySelectorAll('#content-autoevaluacion [id^="feedback-"]');
+            feedbacks.forEach(fb => {
+                fb.classList.add('hidden');
+                fb.textContent = '';
+            });
+        }
+
+
+        // Asegurarse de que la pestaña 'inicio' se muestre al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('inicio');
+            if (window.lucide) { // Carga inicial de iconos
+                window.lucide.createIcons();
+            }
+        });
+    </script>
+
+</body>
+</html>
